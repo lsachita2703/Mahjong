@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Victory Screen</title>
+    <style>
+        /* General page styles to match the dark theme */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #1a202c; /* Main dark blue-grey background */
+            color: #e2e8f0; /* Light grey text */
+        }
+
+        /* The main modal container */
+        .victory-modal {
+            position: relative;
+            background-color: #2d3748; /* Modal's background color */
+            border-radius: 12px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            border: 1px solid rgba(113, 128, 150, 0.4); /* Subtle border */
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Header section with the title, matching the "STALEMATE" bar */
+        .modal-header {
+            background-color: #4a5568; /* Darker grey for the header bar */
+            padding: 10px 20px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.5em;
+            color: #edf2f7; /* Very light grey */
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Stars section for the score/rating */
+        .stars {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .star {
+            font-size: 3em;
+            color: gold;
+            margin: 0 8px;
+            animation: starBounce 0.8s infinite alternate ease-in-out;
+        }
+        /* Add a slight delay for a nice wave effect */
+        .star:nth-child(2) { animation-delay: 0.2s; }
+        .star:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes starBounce {
+            from { transform: scale(1); }
+            to { transform: scale(1.2); }
+        }
+
+        /* Details list (Time, Score, etc.) */
+        .details-list {
+            list-style: none;
+            padding: 0;
+            margin: 25px 0;
+            line-height: 1.6;
+        }
+        .details-list li {
+            font-size: 1em;
+            color: #cbd5e0; /* Subtle text color */
+        }
+        .details-list li strong {
+            font-weight: bold;
+            color: #edf2f7; /* Brighter text for key info */
+            margin-right: 5px;
+        }
+
+        /* Buttons container */
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary {
+            background-color: #4299e1; /* Blue color from "Watch Video" button */
+            color: white;
+        }
+        .btn-secondary {
+            background-color: #68d391; /* Green color from the shuffle icon */
+            color: #2d3748; /* Dark text for contrast */
+        }
+    </style>
+</head>
+<body>
+
+<div class="victory-modal">
+    <div class="modal-header">
+        <h2>Congratulations</h2>
+    </div>
+
+    <div class="stars">
+        <span class="star">★</span>
+        <span class="star">★</span>
+        <span class="star">★</span>
+    </div>
+
+    <ul class="details-list">
+        <li><strong>Level Complete:</strong> EARTH-7</li>
+        <li><strong>Time Record:</strong> 02:24</li>
+        <li><strong>Best Time:</strong> 02:24</li>
+    </ul>
+
+    <div class="button-container">
+        <button class="btn btn-primary">Next Level</button>
+        <button class="btn btn-secondary">Replay</button>
+    </div>
+</div>
+
+</body>
+</html>

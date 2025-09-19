@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mahjong Solitaire</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #004d00;
+            background-image: url('Tryfog.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            position: relative;
+            color: #e2e8f0; /* Soft off-white for better contrast */
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); /* Darker overlay for better readability */
+            z-index: -1;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(13, 1fr);
+            gap: 2px;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .tile {
+            position: relative;
+            background-color: #f7f7f7;
+            border-radius: 6px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+            width: 40px;
+            height: 56px;
+            border: 2px solid #555;
+            transform-origin: center bottom;
+        }
+        
+        .tile-face {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .tile-face::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 4px;
+        }
+
+        .tile-text {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #333;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+        }
+        
+        .tile.selected {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.5), 0 4px 6px rgba(0, 0, 0, 0.2);
+            border: 2px solid #ffcc00;
+        }
+
+        .tile:active {
+            transform: scale(0.95) translateY(0);
+        }
+
+        .tile.highlighted {
+            background-color: #b3e0ff;
+            border-color: #007bff;
+        }
+
+        .tile-side {
+            position: absolute;
+            background-color: #ccc;
+            border-radius: 0 0 6px 6px;
+        }
+
+        .tile-side-left {
+            width: 4px;
+            height: 100%;
+            top: 0;
+            left: -4px;
+            transform-origin: right;
+            transform: rotateY(-90deg);
+        }
+
+        .tile-side-right {
+            width: 4px;
+            height: 100%;
+            top: 0;
+            right: -4px;
+            transform-origin: left;
+            transform: rotateY(90deg);
+        }
+
+        .tile-side-top {
+            height: 4px;
+            width: 100%;
+            top: -4px;
+            left: 0;
+            transform-origin: bottom;
+            transform: rotateX(90deg);
+        }
+
+        .tile-side-bottom {
+            height: 4px;
+            width: 100%;
+            bottom: -4px;
+            left: 0;
+            transform-origin: top;
+            transform: rotateX(-90deg);
+        }
+
+        .tile-side-back {
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform: translateZ(-4px);
+        }
+    </style>
+</head>
+<body class="bg-[#004d00] flex flex-col items-center min-h-screen pt-20">
+
+    <!-- Top Status Bar -->
+    <div class="fixed top-0 left-0 w-full z-50 p-4 bg-gray-800 bg-opacity-70 backdrop-blur-sm text-[#e2e8f0]">
+        <div class="flex justify-between items-center w-full max-w-lg mx-auto text-xl">
+            <div id="level-display" class="font-bold">LEVEL: 1</div>
+            <div id="time-display" class="font-bold">TIME: 00:00</div>
+            <div id="matches-display" class="font-bold">Matches: 0</div>
+        </div>
+    </div>
+
+    <div class="container mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-screen">
+        <!-- Game Board -->
+        <div id="game-board" class="relative mx-auto" style="transform-style: preserve-3d; perspective: 1000px;">
+            <!-- Tiles will be dynamically generated here -->
+        </div>
+
+        <!-- Message Box for Alerts -->
+        <div id="message-box" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gray-800 text-white p-6 rounded-lg shadow-xl z-50 hidden border-4 border-yellow-500">
+            <p id="message-text" class="text-center text-lg mb-4"></p>
+            <button id="message-ok-btn" class="bg-yellow-500 text-gray-900 px-6 py-2 rounded-lg font-bold w-full hover:bg-yellow-600 transition-colors">OK</button>
+        </div>
+    </div>
+
+    <!-- Bottom Menu -->
+    <div class="fixed bottom-0 left-0 right-0 p-4 bg-gray-800 bg-opacity-70 flex justify-around items-center rounded-t-2xl shadow-lg">
+        <button class="flex flex-col items-center text-sm font-bold hover:text-gray-400 transition-colors text-[#e2e8f0]">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8">
+                <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zM12 6a1 1 0 011 1v4h4a1 1 0 010 2h-4v4a1 1 0 01-2 0v-4H7a1 1 0 010-2h4V7a1 1 0 011-1z" />
+            </svg>
+            <span>SETTINGS</span>
+        </button>
+        <button class="flex flex-col items-center text-sm font-bold hover:text-gray-400 transition-colors text-[#e2e8f0]">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8">
+                <path d="M19 4h-1V3a1 1 0 00-2 0v1H8V3a1 1 0 00-2 0v1H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zM5 8h14v11a1 1 0 01-1 1H6a1 1 0 01-1-1V8z" />
+            </svg>
+            <span>DAILY</span>
+        </button>
+        <button id="new-game-btn" class="flex flex-col items-center text-sm font-bold hover:text-gray-400 transition-colors text-[#e2e8f0]">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8">
+                <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm5.732 14.268a.5.5 0 01-.707 0l-4.5-4.5a.5.5 0 010-.707l4.5-4.5a.5.5 0 01.707.707L12.707 11l4.293 4.293a.5.5 0 010 .707z" />
+            </svg>
+            <span>GAME</span>
+        </button>
+        <button id="hint-btn" class="flex flex-col items-center text-sm font-bold hover:text-gray-400 transition-colors text-[#e2e8f0]">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8">
+                <path d="M12 2a10 10 0 100 20 10 10 0 000-20zM9 12a1 1 0 11-2 0 1 1 0 012 0zm3 0a1 1 0 11-2 0 1 1 0 012 0zm3 0a1 1 0 11-2 0 1 1 0 012 0z" />
+            </svg>
+            <span>HINT</span>
+        </button>
+        <button id="bomb-btn" class="flex flex-col items-center text-sm font-bold hover:text-gray-400 transition-colors text-[#e2e8f0]">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8">
+                <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-2 15a1 1 0 01-1-1v-4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4z" />
+            </svg>
+            <span>BOMB</span>
+        </button>
+    </div>
+
+    <script>
+        // Use a message box instead of alert()
+        function showMessage(message) {
+            const messageBox = document.getElementById('message-box');
+            const messageText = document.getElementById('message-text');
+            messageText.textContent = message;
+            messageBox.classList.remove('hidden');
+        }
+
+        document.getElementById('message-ok-btn').addEventListener('click', () => {
+            document.getElementById('message-box').classList.add('hidden');
+        });
+
+        // Game Logic
+        const TILES = [
+            '1', '1', '2', '2', '3', '3', '4', '4', '5', '5', '6', '6', '7', '7', '8', '8', '9', '9',
+            '東', '東', '南', '南', '西', '西', '北', '北',
+            '中', '中', '發', '發', '白', '白',
+            '花', '花', '春', '春', '夏', '夏',
+            '秋', '秋', '冬', '冬', '梅', '梅',
+            '竹', '竹', '蘭', '蘭', '菊', '菊',
+            '1索', '1索', '2索', '2索', '3索', '3索',
+            '4索', '4索', '5索', '5索', '6索', '6索', '7索', '7索',
+        ];
+
+        // This layout represents a simplified Mahjong "Turtle" or "Pyramid" layout.
+        // The numbers represent the (x, y, z) coordinates for each tile.
+        // It's a structured way to define the tile positions in a 3D space.
+        const LAYOUT = [
+            // Layer 0
+            {x: 0, y: 0, z: 0}, {x: 2, y: 0, z: 0}, {x: 4, y: 0, z: 0}, {x: 6, y: 0, z: 0},
+            {x: 8, y: 0, z: 0}, {x: 10, y: 0, z: 0},
+            {x: 0, y: 1, z: 0}, {x: 2, y: 1, z: 0}, {x: 4, y: 1, z: 0}, {x: 6, y: 1, z: 0},
+            {x: 8, y: 1, z: 0}, {x: 10, y: 1, z: 0},
+            {x: 0, y: 2, z: 0}, {x: 2, y: 2, z: 0}, {x: 4, y: 2, z: 0}, {x: 6, y: 2, z: 0},
+            {x: 8, y: 2, z: 0}, {x: 10, y: 2, z: 0},
+            {x: 0, y: 3, z: 0}, {x: 2, y: 3, z: 0}, {x: 4, y: 3, z: 0}, {x: 6, y: 3, z: 0},
+            {x: 8, y: 3, z: 0}, {x: 10, y: 3, z: 0},
+            {x: 0, y: 4, z: 0}, {x: 2, y: 4, z: 0}, {x: 4, y: 4, z: 0}, {x: 6, y: 4, z: 0},
+            {x: 8, y: 4, z: 0}, {x: 10, y: 4, z: 0},
+            {x: 0, y: 5, z: 0}, {x: 2, y: 5, z: 0}, {x: 4, y: 5, z: 0}, {x: 6, y: 5, z: 0},
+            {x: 8, y: 5, z: 0}, {x: 10, y: 5, z: 0},
+            // Layer 1
+            {x: 2, y: 2, z: 1}, {x: 4, y: 2, z: 1}, {x: 6, y: 2, z: 1}, {x: 8, y: 2, z: 1},
+            {x: 2, y: 3, z: 1}, {x: 4, y: 3, z: 1}, {x: 6, y: 3, z: 1}, {x: 8, y: 3, z: 1},
+            {x: 2, y: 4, z: 1}, {x: 4, y: 4, z: 1}, {x: 6, y: 4, z: 1}, {x: 8, y: 4, z: 1},
+            // Layer 2
+            {x: 4, y: 3, z: 2}, {x: 6, y: 3, z: 2},
+            // Layer 3
+            {x: 5, y: 3, z: 3}
+        ];
+
+        let board = [];
+        let selectedTile = null;
+        let matchedTiles = 0;
+        let timerInterval = null;
+        let seconds = 0;
+
+        // Shuffle the tiles array
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Generate the game board based on the layout
+        function createBoard() {
+            shuffle(TILES);
+            board = LAYOUT.map((pos, index) => {
+                const value = TILES[index];
+                if (!value) {
+                    console.error("Tile data is undefined at index", index);
+                    return null;
+                }
+                return {
+                    id: index,
+                    value,
+                    x: pos.x,
+                    y: pos.y,
+                    z: pos.z,
+                };
+            }).filter(tile => tile !== null);
+        }
+
+        // Render the board
+        function renderBoard() {
+            const gameBoard = document.getElementById('game-board');
+            gameBoard.innerHTML = '';
+            
+            const TILE_WIDTH = 40;
+            const TILE_HEIGHT = 56;
+            const TILE_OVERLAP = 20;
+            const Z_OFFSET = 15;
+            
+            let maxWidth = 0;
+            let maxHeight = 0;
+
+            board.forEach(tileData => {
+                const tileElement = document.createElement('div');
+                tileElement.classList.add('tile', 'absolute');
+                
+                // Calculate position for the 3D layout
+                const left = tileData.x * (TILE_WIDTH - TILE_OVERLAP);
+                const top = tileData.y * (TILE_HEIGHT - TILE_OVERLAP);
+                const zIndex = tileData.z;
+                
+                // Apply the calculated styles
+                tileElement.style.left = `${left}px`;
+                tileElement.style.top = `${top}px`;
+                tileElement.style.zIndex = zIndex;
+                tileElement.style.transform = `translateZ(${zIndex * Z_OFFSET}px)`;
+                
+                // Update max width and height for container sizing
+                if (left + TILE_WIDTH > maxWidth) maxWidth = left + TILE_WIDTH;
+                if (top + TILE_HEIGHT > maxHeight) maxHeight = top + TILE_HEIGHT;
+
+                tileElement.dataset.id = tileData.id;
+
+                tileElement.innerHTML = `
+                    <div class="tile-face">
+                        <span class="tile-text">${tileData.value}</span>
+                    </div>
+                    <div class="tile-side tile-side-left"></div>
+                    <div class="tile-side tile-side-right"></div>
+                    <div class="tile-side tile-side-top"></div>
+                    <div class="tile-side tile-side-bottom"></div>
+                    <div class="tile-side tile-side-back"></div>
+                `;
+                
+                tileElement.addEventListener('click', () => onTileClick(tileData, tileElement));
+                gameBoard.appendChild(tileElement);
+            });
+            
+            // Set the container size to match the layout
+            gameBoard.style.width = `${maxWidth}px`;
+            gameBoard.style.height = `${maxHeight}px`;
+        }
+
+        // Find a tile by its coordinates
+        function findTile(x, y, z) {
+            return board.find(tile => tile.x === x && tile.y === y && tile.z === z);
+        }
+
+        // Check if a tile can be selected based on Mahjong rules
+        function isSelectable(tileData) {
+            // A tile is selectable if:
+            // 1. No tile is directly on top of it (z + 1)
+            // 2. It has at least one free side (no tile to its immediate left or right)
+            
+            const isBlockedOnTop = findTile(tileData.x, tileData.y, tileData.z + 1);
+            if (isBlockedOnTop) return false;
+
+            const isBlockedLeft = findTile(tileData.x - 2, tileData.y, tileData.z);
+            const isBlockedRight = findTile(tileData.x + 2, tileData.y, tileData.z);
+            
+            return !isBlockedLeft || !isBlockedRight;
+        }
+
+        // Handle tile clicks
+        function onTileClick(tileData, tileElement) {
+            if (!isSelectable(tileData)) {
+                showMessage("This tile is blocked! You can only select tiles with a free side and no tile on top.");
+                return;
+            }
+
+            if (selectedTile && selectedTile.id === tileData.id) {
+                tileElement.classList.remove('selected');
+                selectedTile = null;
+            } else if (selectedTile) {
+                if (selectedTile.value === tileData.value) {
+                    matchedTiles += 2;
+                    document.getElementById('matches-display').textContent = `Matches: ${matchedTiles}`;
+                    
+                    document.querySelector(`[data-id="${selectedTile.id}"]`).remove();
+                    tileElement.remove();
+
+                    selectedTile = null;
+
+                    if (matchedTiles === TILES.length) {
+                        endGame('win');
+                    }
+                } else {
+                    document.querySelector(`[data-id="${selectedTile.id}"]`).classList.remove('selected');
+                    selectedTile = tileData;
+                    tileElement.classList.add('selected');
+                }
+            } else {
+                selectedTile = tileData;
+                tileElement.classList.add('selected');
+            }
+        }
+        
+        // Timer function
+        function startTimer() {
+            seconds = 0;
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                seconds++;
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                document.getElementById('time-display').textContent = 
+                    `TIME: ${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // Stop the timer and show a win/loss message
+        function endGame(status) {
+            clearInterval(timerInterval);
+            if (status === 'win') {
+                showMessage(`Congratulations! You won in ${seconds} seconds!`);
+            } else {
+                showMessage("Game Over! Try again.");
+            }
+        }
+        
+        // Initialize the game
+        function initGame() {
+            createBoard();
+            renderBoard();
+            startTimer();
+            matchedTiles = 0;
+            document.getElementById('matches-display').textContent = `Matches: 0`;
+        }
+        
+        // Event listener for the "GAME" button
+        document.getElementById('new-game-btn').addEventListener('click', initGame);
+
+        // Event listener for the "HINT" button (simplified)
+        document.getElementById('hint-btn').addEventListener('click', () => {
+             // A real hint function would find a valid pair.
+             // For this example, we just show a message.
+            showMessage("Hint functionality is not implemented in this version.");
+        });
+
+        // Event listener for the "BOMB" button (simplified)
+        document.getElementById('bomb-btn').addEventListener('click', () => {
+            // A real bomb function would remove a pair of tiles.
+            // For this example, we just show a message.
+            showMessage("Bomb functionality is not implemented in this version.");
+        });
+        
+        // Start the game on page load
+        window.onload = initGame;
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mahjong Pop-up - Sakura Theme</title>
+    <style>
+        /* CSS starts here */
+
+        :root {
+            --primary-bg-color: #1a253a; /* Dark blue-grey for the game theme */
+            --popup-bg-color: rgba(30, 40, 60, 0.9); /* Semi-transparent dark blue-grey for popup */
+            --popup-border-color: #5a7b8f; /* Muted blue for popup border */
+            --text-light-color: #e0e6ec; /* Light grey for main text */
+            --text-accent-color: #f7a7b8; /* Soft cherry blossom pink for accents */
+            --button-bg-color: #4a6a8a; /* Muted blue for buttons */
+            --button-hover-bg-color: #5f80a0; /* Slightly lighter blue on hover */
+            --close-button-bg: #e06060; /* Soft red for close button */
+            --border-radius-large: 10px;
+            --border-radius-small: 5px;
+            --font-family: 'Segoe UI', 'Roboto', sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: var(--font-family);
+            box-sizing: border-box;
+            background-image: url('https://i.imgur.com/your-cherry-blossom-background.jpg'); /* Placeholder for a cherry blossom background, if you have one */
+            background-size: cover;
+            background-position: center;
+        }
+
+        .popup-container {
+            position: relative;
+            width: 50vw; /* Takes up 50% of the viewport width */
+            max-width: 500px; /* Adjusted max-width to feel more compact like the game elements */
+            min-width: 280px;
+            background-color: var(--popup-bg-color);
+            border: 2px solid var(--popup-border-color);
+            border-radius: var(--border-radius-large);
+            padding: 2vw;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            color: var(--text-light-color);
+            backdrop-filter: blur(5px); /* Adds a slight blur effect to background elements */
+        }
+
+        .popup-header {
+            background-color: rgba(var(--popup-border-color), 0.2); /* Slightly transparent header */
+            border-radius: var(--border-radius-small);
+            padding: 8px 15px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: var(--text-light-color);
+            margin-bottom: 20px;
+            border: 1px solid var(--popup-border-color);
+            letter-spacing: 1px;
+        }
+
+        .close-button {
+            position: absolute;
+            top: -15px; /* Adjust position for better visibility */
+            right: -15px;
+            background-color: var(--close-button-bg);
+            color: white;
+            border-radius: 50%;
+            width: 35px; /* Slightly larger close button */
+            height: 35px;
+            line-height: 35px;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid var(--text-light-color);
+            font-size: 1.4rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .shuffle-title {
+            font-size: 1.1rem; /* Slightly smaller font for harmony */
+            margin-bottom: 1.5vw;
+            font-weight: normal;
+            color: var(--text-light-color);
+        }
+
+        .shuffle-icon {
+            width: 12vw; /* Adjusted size to fit the aesthetic */
+            max-width: 120px;
+            height: auto;
+            margin-bottom: 2vw;
+            animation: rotate 2s linear infinite;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.3)); /* Soft glow effect */
+        }
+
+        .video-text {
+            font-size: 0.95rem;
+            margin-bottom: 2vw;
+            color: var(--text-light-color);
+            line-height: 1.4;
+        }
+
+        .video-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 75%;
+            max-width: 280px; /* Adjusted max width */
+            margin: 0 auto;
+            background-color: var(--button-bg-color);
+            color: var(--text-light-color);
+            padding: 12px 20px;
+            border-radius: var(--border-radius-small); /* More rectangular button */
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+            transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+
+        .video-button:hover {
+            background-color: var(--button-hover-bg-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .video-icon {
+            margin-right: 8px;
+            font-size: 1.3rem;
+            color: var(--text-accent-color); /* Pink accent for video icon */
+        }
+
+        /* Keyframes for the rotating animation */
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="popup-container">
+        <div class="popup-header">STALEMATE</div>
+        <span class="close-button">&times;</span>
+        <h2 class="shuffle-title">Shuffle Mahjong</h2>
+        <img src="/shuffle.png" alt="Shuffle Icon" class="shuffle-icon">
+        <p class="video-text">See a video to get a Shuffle.</p>
+        <button class="video-button">
+            <span class="video-icon">&#9654;</span> Watch Video
+        </button>
+    </div>
+
+</body>
+</html>
